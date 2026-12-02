@@ -179,7 +179,7 @@ export function WalletRow({ w, treasury, dev }: { w: W; treasury: string | null;
   );
 }
 
-export function EmailChange() {
+export function EmailChange({ verified = true }: { verified?: boolean }) {
   return (
     <ActionForm
       action={async (prev, f) => (f.get("code") !== null ? confirmEmailChange(prev, f) : requestEmailChange(prev, f))}
@@ -194,7 +194,7 @@ export function EmailChange() {
         ) : (
           <>
             <Field label="New email" name="email" type="email" autoComplete="email" defaultValue={s?.values?.email} required />
-            <Field label="Your password" name="password" type="password" autoComplete="current-password" required />
+            {verified && <Field label="Your password" name="password" type="password" autoComplete="current-password" required />}
             <Submit variant="ghost">Send code to new email</Submit>
           </>
         )

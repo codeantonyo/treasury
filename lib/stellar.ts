@@ -89,14 +89,17 @@ export function isProof(p: Json, o: { treasury: string; from: string; codes: Pro
 }
 
 /**
- * Wallet proof, searched in the member's own payment history (newest first, up to 1,000 payments,
- * back to a minute before the oldest code). Returns the transaction hash or null. Throws StellarBusy.
+ * Wallet proof, searched in the TREASURY's payment history (newest first, back to a minute before the
+ * oldest code). Not the member's: busy wallets get thousands of airdrops a month, which buried real
+ * proofs past any page limit (Pepe, GB4PPW…: proof at #2,766 of his history, #588 of the treasury's).
+ * Returns the transaction hash or null. Throws StellarBusy.
  */
 export async function findProofPayment(o: { treasury: string; from: string; codes: ProofCode[] }): Promise<string | null> {
   if (!o.codes.length) return null;
   const since = Math.min(...o.codes.map((c) => c.at)) - 60_000;
-  let url: string | null = `/accounts/${o.from}/payments?order=desc&limit=200&join=transactions`;
-  for (let page = 0; url && page < 5; page++) {
+  let url: string | null = `/accounts/${o.treasury}/payments?order=desc&limit=200&join=transactions`;
+  // ponytail: 25 pages = 5,000 treasury payments (it had ~900 by Dec 2026); index proofs by memo in the DB past that.
+  for (let page = 0; url && page < 25; page++) {
     const r = await horizon(url);
     if (!r) return null;
     const recs = r._embedded.records as Json[];

@@ -81,7 +81,7 @@ async function Sections() {
             </Link>
           )}
         </div>
-        <EmailChange />
+        <EmailChange verified={user.emailVerified} />
       </Card>
 
       <Card title="PASSWORD">

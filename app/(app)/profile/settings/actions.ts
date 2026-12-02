@@ -61,7 +61,9 @@ export async function requestEmailChange(_: FormState, f: FormData): Promise<For
   const email = s(f, "email").toLowerCase();
   if (!EMAIL_RE.test(email)) return { error: "Enter a valid email address.", values: { email } };
   if (email === me.email) return { error: "That's already your email.", values: { email } };
-  if (!(await verifyPassword(String(f.get("password") ?? ""), me.passwordHash))) return { error: "Your password isn't right.", values: { email } };
+  // An unverified email was never proven, so the password guards nothing there: a member who mistyped their
+  // email AND forgot the password (signed in through Telegram) can still fix it. The new address must pass a code.
+  if (me.emailVerified && !(await verifyPassword(String(f.get("password") ?? ""), me.passwordHash))) return { error: "Your password isn't right.", values: { email } };
   if ((await db.find("users", "email", email)).length) return { error: "Another account uses that email.", values: { email } };
   await sendVerification(me, email, "change-email");
   return { ok: `We sent a 6-digit code to ${email}.`, values: { email, step: "code" } };

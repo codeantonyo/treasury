@@ -121,6 +121,9 @@ export function VerifyForm({ email }: { email: string }) {
       <Link href="/" className="text-center text-sm text-muted underline-offset-4 hover:underline">
         Skip for now
       </Link>
+      <Link href="/profile/settings" className="text-center text-xs text-muted underline-offset-4 hover:underline">
+        Wrong email? Change it
+      </Link>
     </>
   );
 }
